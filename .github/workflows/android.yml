@@ -68,11 +68,14 @@ jobs:
       - name: Publish release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
           SRC=edge0/edge0-infer/examples/android/app/build/outputs/apk/debug/app-debug.apk
+          UPSTREAM=$(git -C edge0 rev-parse --short HEAD)
           cp "$SRC" Edge0-android-debug.apk
           TAG="apk-debug-$(date -u +%Y%m%d-%H%M)"
           gh release create "$TAG" Edge0-android-debug.apk \
+            --repo "$GH_REPO" \
             --title "Edge0 Android APK ($TAG)" \
-            --notes "Debug APK of the Edge0 Android chat example (edge0-infer v0.2.0), built from upstream commit $(git -C edge0 rev-parse --short HEAD). arm64-v8a only, Android 8+ (API 28), CPU only. Model weights are not included; the app needs the edge0-35b assets placed in its private files/assets directory."
+            --notes "Debug APK of the Edge0 Android chat example (edge0-infer v0.2.0), built from upstream Edge0-AI/Edge0 commit $UPSTREAM. arm64-v8a only, Android 8+ (API 28), CPU inference only. Model weights are not included: the app needs the edge0-35b assets (about 20 GB) in its private files/assets directory, or a readable directory added under Other location."
